@@ -1,5 +1,7 @@
 set dotenv-load := true
 
+python_versions := "3.11 3.12 3.13 3.14 3.15"
+
 default:
     @just --list # @ suppresses printing the executed command
 
@@ -39,11 +41,6 @@ ruff:
 	@just ruff-format
 
 
-alias tc := typecheck
-typecheck:
-	uv run pyrefly check . --no-progress-bar
-
-
 # Lint without modifying files, for CI.
 ruff-check:
 	uv run ruff check .
@@ -52,6 +49,18 @@ ruff-check:
 # Check formatting without modifying files, for CI.
 ruff-format-check:
 	uv run ruff format --check .
+
+
+##########################################################################################
+#### MARK: Ty
+#### (synced from ~/.config/just)
+
+
+alias tc := typecheck
+typecheck:
+	for version in {{python_versions}}; do \
+		uv run ty check --no-progress --python-version "$version" || exit 1; \
+	done
 
 
 ##########################################################################################

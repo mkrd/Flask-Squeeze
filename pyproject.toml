@@ -1,6 +1,6 @@
 [project]
 name = "flask-squeeze"
-version = "5.0.4"
+version = "5.0.5"
 description = "Compress and minify Flask responses!"
 readme = "README.md"
 authors = [{ name = "Marcel Kröker", email = "kroeker.marcel@gmail.com" }]
@@ -24,8 +24,8 @@ dependencies = ["flask>=1", "brotli>=1.2.1", "turbohtml>=1.8.0"]
 dev = [
 	"coverage~=7.18.0",
 	"playwright~=1.55",
-	"pyrefly~=1.4.0",
 	"ruff~=0.17.0",
+	"ty>=1.0.0",
 	"typing-extensions~=4.16.0",
 ]
 
@@ -71,15 +71,15 @@ quote-style = "double"
 split-on-trailing-comma = false # If imports fit in one line format them in one line
 
 ##########################################################################################
-#### MARK: Pyrefly
+#### MARK: ty
 
-[tool.pyrefly]
-min-severity = "warn"
-preset = "strict"
-python-version = "3.11"
+[tool.ty.rules]
+all = "error"
 
-[tool.pyrefly.errors]
-implicit-any-lambda = "ignore"
+[tool.ty.analysis]
+strict-generic-narrowing = true
+strict-equality-semantics = true
+return-type-inference = "always"
 
 ##########################################################################################
 #### MARK: Testing

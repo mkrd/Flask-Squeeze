@@ -50,7 +50,7 @@ jobs:
       - name: Ruff format checks
         run: uv run ruff format --check .
 
-      - name: Pyrefly checks
+      - name: ty checks
         run: just typecheck
 
       - name: Run tests with coverage

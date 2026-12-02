@@ -29,7 +29,11 @@ class CompressionStats(OperationStats):
 def _compress_body(body: bytes, compression: Compression) -> bytes:
 	match compression.encoding:
 		case Encoding.br:
-			return brotli.compress(body, quality=compression.level)
+			compressed = brotli.compress(body, quality=compression.level)
+			if not isinstance(compressed, bytes):
+				msg = f"brotli returned {type(compressed)}, expected bytes"
+				raise TypeError(msg)
+			return compressed
 		case Encoding.deflate:
 			return zlib.compress(body, level=compression.level)
 		case Encoding.gzip:

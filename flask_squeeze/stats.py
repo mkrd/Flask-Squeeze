@@ -55,7 +55,7 @@ class OperationStats:
 
 	@property
 	def size_ratio(self) -> float:
-		if not self.after_bytes:
+		if self.after_bytes is None or self.after_bytes == 0:
 			return 1.0
 		return self.before_bytes / self.after_bytes
 

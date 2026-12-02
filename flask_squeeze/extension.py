@@ -199,7 +199,7 @@ class ResponseSqueezer:
 	@staticmethod
 	def _reject_encoding(response: Response) -> Response:
 		_log_for_request("rejected, no acceptable content encoding")
-		rejected = current_app.response_class(status=HTTPStatus.NOT_ACCEPTABLE)
+		rejected = current_app.make_response(("", HTTPStatus.NOT_ACCEPTABLE))
 		rejected.vary.update(response.vary)
 		rejected.vary.add("Accept-Encoding")
 		for header in ("X-Flask-Squeeze-Minify", "X-Flask-Squeeze-Compress", CACHE_STATUS_HEADER):
@@ -221,12 +221,14 @@ class ResponseSqueezer:
 	def _is_squeezable(self, response: Response) -> bool:
 		# send_file removes X-Sendfile on 304 responses, leaving an empty placeholder body.
 		if "X-Sendfile" in response.headers or (
-			is_file_response(response) and response.is_sequence and not response.response
+			is_file_response(response) and isinstance(response.response, (list, tuple)) and not response.response
 		):
 			_log_for_request("skipped, file delivery offloaded")
 			return False
 
-		if response.content_length is None:
+		# Werkzeug annotates response.content_length as int, but it is None when the header is missing
+		content_length = response.headers.get("Content-Length", type=int)
+		if content_length is None:
 			_log_for_request("skipped, content length unknown")
 			return False
 
@@ -237,8 +239,8 @@ class ResponseSqueezer:
 			_log_for_request("skipped, status code %d", response.status_code)
 			return False
 
-		if response.content_length < self.config.min_response_size:
-			_log_for_request("skipped, %d bytes is below SQUEEZE_MIN_SIZE", response.content_length)
+		if content_length < self.config.min_response_size:
+			_log_for_request("skipped, %d bytes is below SQUEEZE_MIN_SIZE", content_length)
 			return False
 
 		if "Content-Encoding" in response.headers:
