@@ -22,7 +22,7 @@ dependencies = ["flask>=1", "brotli>=1.2.1", "turbohtml>=1.8.0"]
 
 [dependency-groups]
 dev = [
-	"coverage~=7.17.0",
+	"coverage~=7.18.0",
 	"playwright~=1.55",
 	"pyrefly~=1.4.0",
 	"ruff~=0.17.0",
