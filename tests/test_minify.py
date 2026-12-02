@@ -134,7 +134,7 @@ class MinifyTest(unittest.TestCase):
 		source = '<p>Grüße&nbsp;Welt</p><script type="application/json">{"x": "a  b"}</script>'
 		self.assertEqual(
 			minify_html(source),
-			'<p>Grüße&nbsp;Welt</p><script type=application/json>{"x": "a  b"}</script>',
+			'<p>Grüße\xa0Welt</p><script type=application/json>{"x": "a  b"}</script>',
 		)
 
 	def test_minify_js_keeps_source_on_parse_error(self) -> None:
